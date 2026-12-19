@@ -6,7 +6,7 @@ toolchain go1.26.12
 
 require (
 	charm.land/bubbletea/v2 v2.4.1
-	charm.land/lipgloss/v2 v2.0.6
+	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/pelletier/go-toml/v2 v2.4.3
 	go.yaml.in/yaml/v3 v3.0.6
