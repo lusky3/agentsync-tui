@@ -40,11 +40,13 @@ jobs:
   sonarcloud:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    # Repository secrets are not exposed to pull requests from forks (or to
-    # Dependabot's PRs unless duplicated under its own secrets), so the scan is
-    # skipped there instead of failing.
+    permissions:
+      contents: read
+      id-token: write # Exchanged for a short-lived SonarQube Cloud token
+    # Pull requests from forks get no OIDC token, so the scan is skipped there
+    # instead of failing.
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      CAN_SCAN: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,12 +62,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends age
       - name: Test with coverage
         run: go test -count=1 -coverprofile=coverage.out ./...
+      - name: Authenticate to SonarQube Cloud (OIDC)
+        if: ${{ env.CAN_SCAN == 'true' }}
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - name: SonarCloud scan
-        if: ${{ env.SONAR_TOKEN != '' }}
+        if: ${{ env.CAN_SCAN == 'true' }}
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-      - name: SonarCloud scan skipped (no SONAR_TOKEN available)
-        if: ${{ env.SONAR_TOKEN == '' }}
-        run: echo "SONAR_TOKEN is not available to this run; skipping the scan."
+      - name: SonarCloud scan skipped (fork pull request)
+        if: ${{ env.CAN_SCAN != 'true' }}
+        run: echo "No OIDC token is available to fork pull requests; skipping the scan."
 
   govulncheck:
     runs-on: ubuntu-26.04
