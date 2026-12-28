@@ -67,7 +67,7 @@ jobs:
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - name: SonarCloud scan
         if: ${{ env.CAN_SCAN == 'true' }}
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
       - name: SonarCloud scan skipped (fork pull request)
         if: ${{ env.CAN_SCAN != 'true' }}
         run: echo "No OIDC token is available to fork pull requests; skipping the scan."
